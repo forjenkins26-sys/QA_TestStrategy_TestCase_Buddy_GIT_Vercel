@@ -114,4 +114,40 @@ Return JSON with EXACTLY these fields:
   }, groqKey);
 }
 
-module.exports = { generateTestPlan, generateTestStrategy };
+function generateTestCases(issue, groqKey) {
+  return groqPost({
+    model: 'llama-3.3-70b-versatile',
+    temperature: 0.3,
+    max_tokens: 3000,
+    messages: [
+      { role: 'system', content: 'You are a senior QA engineer. Generate functional test cases as strict JSON. Return ONLY valid JSON — no markdown fences, no explanation.' },
+      { role: 'user', content: `Generate comprehensive functional test cases for this Jira feature:
+Issue Key: ${issue.key}
+Summary: ${issue.summary}
+Type: ${issue.issueType} | Priority: ${issue.priority}
+Labels: ${issue.labels.join(', ') || 'none'}
+Description: ${issue.description}
+
+Return JSON with EXACTLY this structure:
+{
+  "featureName": "string",
+  "totalCases": number,
+  "testCases": [
+    {
+      "id": "TC-001",
+      "title": "string",
+      "type": "Positive|Negative|Edge Case|Security",
+      "priority": "High|Medium|Low",
+      "preconditions": "string",
+      "steps": ["string"],
+      "expectedResult": "string",
+      "testData": "string"
+    }
+  ]
+}
+Generate at least 10 test cases covering: happy path, negative scenarios, edge cases, boundary values, and at least 1 security test (SQL injection or XSS).` }
+    ]
+  }, groqKey);
+}
+
+module.exports = { generateTestPlan, generateTestStrategy, generateTestCases };

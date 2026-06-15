@@ -3,8 +3,8 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const { fetchJiraIssue } = require('./tools/jiraClient');
-const { generateTestPlan, generateTestStrategy } = require('./tools/groqClient');
-const { planToMarkdown, strategyToMarkdown } = require('./tools/renderers');
+const { generateTestPlan, generateTestStrategy, generateTestCases } = require('./tools/groqClient');
+const { planToMarkdown, strategyToMarkdown, testCasesToMarkdown } = require('./tools/renderers');
 
 const app = express();
 app.use(cors());
@@ -49,6 +49,23 @@ app.post('/api/strategy', async (req, res) => {
     const strategy = await generateTestStrategy(issue, cfg.groqKey);
     const markdown = strategyToMarkdown(issue, strategy);
     res.json({ issue, strategy, markdown });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/testcases — generate test cases
+app.post('/api/testcases', async (req, res) => {
+  const { jiraId, config } = req.body;
+  if (!jiraId) return res.status(400).json({ error: 'jiraId required' });
+  const cfg = getCfg(config);
+  if (!cfg.jiraUrl || !cfg.jiraEmail || !cfg.jiraToken || !cfg.groqKey)
+    return res.status(400).json({ error: 'Missing credentials. Fill in API Configuration.' });
+  try {
+    const issue    = await fetchJiraIssue(jiraId, cfg);
+    const result   = await generateTestCases(issue, cfg.groqKey);
+    const markdown = testCasesToMarkdown(issue, result);
+    res.json({ issue, result, markdown });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
