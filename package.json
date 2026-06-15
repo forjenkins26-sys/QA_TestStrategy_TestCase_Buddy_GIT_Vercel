@@ -1,0 +1,16 @@
+{
+  "name": "qabuddy-server",
+  "version": "1.0.0",
+  "description": "QA Buddy — Test Plan + Test Strategy Generator powered by Jira + GROQ",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build:client": "cd client && npm run build"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2"
+  }
+}
